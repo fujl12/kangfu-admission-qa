@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>康复大学2025年招生智能问答系统</title>
+    <style>
+        body {
+            background: url('/static/background.png');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: Arial, sans-serif;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: rgba(230, 245, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 128, 255, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #007bff;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            margin-right: 10px;
+            border: 1px solid #007bff;
+            border-radius: 5px;
+            background-color: #e0f7ff;
+            color: #333;
+        }
+
+        .input-group button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .input-group button:hover {
+            background-color: #0056b3;
+        }
+
+        .response {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: rgba(230, 245, 255, 0.8);
+        }
+
+        #loading {
+            text-align: center;
+            display: none;
+        }
+        
+        #loading img {
+            max-width: 100px; /* 限制加载图片的最大宽度 */
+            max-height: 100px; /* 限制加载图片的最大高度 */
+        }
+
+        .history {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            background-color: rgba(230, 245, 255, 0.8);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .faq {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            background-color: rgba(230, 245, 255, 0.8);
+        }
+
+        .faq h2 {
+            text-align: center;
+            color: #007bff;
+        }
+
+        .faq ul {
+            list-style-type: none;
+            padding: 0;
+            text-align: center;
+        }
+
+        .faq li {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>康复大学2025年招生智能问答系统</h1>
+        <div class="input-group">
+            <input type="text" id="question-input" placeholder="请输入您的问题">
+            <button onclick="getResponse()">发送</button>
+        </div>
+        <div class="response" id="response-output"></div>
+        <div id="loading">
+            <img src="/static/loading.gif" alt="加载中...">
+        </div>
+        <div class="history" id="history-output"></div>
+    </div>
+    <div class="faq">
+        <h2>常见问题</h2>
+        <ul>
+            <li>康复大学有哪些本科专业？</li>
+            <li>康复大学与哪些学校有合作？</li>
+            <li>康复大学的录取分数线是多少？</li>
+        </ul>
+    </div>
+
+    <script>
+        async function getResponse() {
+            const question = document.getElementById('question-input').value;
+            const responseOutput = document.getElementById('response-output');
+            const historyOutput = document.getElementById('history-output');
+            const loading = document.getElementById('loading');
+
+            loading.style.display = 'block'; // 显示加载提示
+            responseOutput.textContent = ''; // 清除之前的回答
+
+            try {
+                const response = await fetch('/get_response', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+                responseOutput.textContent = data.response;
+
+                // 更新问答记录
+                const historyEntry = document.createElement('p');
+                historyEntry.textContent = `问题: ${question}, 回答: ${data.response}`;
+                historyOutput.prepend(historyEntry);
+            } catch (error) {
+                responseOutput.textContent = '发生错误，请稍后重试。';
+                console.error('请求失败:', error);
+            } finally {
+                loading.style.display = 'none'; // 隐藏加载提示
+            }
+        }
+    </script>
+</body>
+</html>
